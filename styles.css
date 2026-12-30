@@ -268,6 +268,7 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:14px 20px
 .sw-sub{font-size:12px;color:var(--muted)}
 .pump-btn{width:100%;padding:15px 22px;font-size:16px;border-radius:15px}
 .pump-btn:disabled{background:rgba(100,116,139,.28);color:#94a3b8;box-shadow:none;opacity:.8;filter:grayscale(.4)}
+.update-btn{width:100%;padding:11px 18px;font-size:13.5px;border-radius:13px}
 
 .mode-explain{
   font-size:13.5px;line-height:1.55;color:#cfe6ff;

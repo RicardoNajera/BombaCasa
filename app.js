@@ -278,6 +278,9 @@ function handleLine(line) {
     case 'MODE':
       toast(`Modo ${p[2] || ''} aplicado en el equipo`, 'ok');
       break;
+    case 'OTA':
+      toast('Actualización de firmware iniciada en el equipo', 'ok');
+      break;
     default:
       break;
   }
@@ -595,6 +598,10 @@ function init() {
   $('btnExitBt').addEventListener('click', () => {
     sendCmd('EXITBT');
     toast('Saliendo del modo Bluetooth → Manual apagado');
+  });
+  $('btnUpdate').addEventListener('click', () => {
+    sendCmd('UPDATE');
+    toast('Actualizando firmware desde la nube... el equipo se reiniciará');
   });
   $('msTrack').addEventListener('click', () => {
     const esManual = status ? status.modo === 'MANUAL' : false;
