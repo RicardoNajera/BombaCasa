@@ -270,6 +270,26 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:14px 20px
 .pump-btn:disabled{background:rgba(100,116,139,.28);color:#94a3b8;box-shadow:none;opacity:.8;filter:grayscale(.4)}
 .update-btn{width:100%;padding:11px 18px;font-size:13.5px;border-radius:13px}
 
+.horos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.horo{
+  border:1px solid var(--line);background:var(--panel-2);border-radius:14px;
+  padding:12px 14px;display:flex;flex-direction:column;gap:3px;
+}
+.horo-label{
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;text-transform:uppercase;letter-spacing:1px;
+  color:var(--muted);font-weight:700;
+}
+.horo-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.horo-dot.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.horo-dot.off{background:#64748b}
+.horo-val{
+  font-size:23px;font-weight:800;letter-spacing:.5px;line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  color:#e0f2fe;
+}
+.horo-sub{font-size:12px;color:var(--muted)}
+
 .mode-explain{
   font-size:13.5px;line-height:1.55;color:#cfe6ff;
   background:rgba(56,189,248,.10);
@@ -326,5 +346,8 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:14px 20px
   .big.small{font-size:15.5px}
   .pumpVisual{width:72px;height:72px}
   .pumpCore{width:52px;height:52px;font-size:11px}
+  .horo{padding:10px 11px}
+  .horo-val{font-size:18px}
+  .horo-sub{font-size:11px}
 }
 

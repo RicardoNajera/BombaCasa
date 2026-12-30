@@ -123,6 +123,18 @@
         <button id="btnExitBt" class="btn ghost">Destrabar → Manual apagado</button>
       </div>
       <button id="btnPump" class="btn primary pump-btn">Encender bomba</button>
+      <div class="horos" id="horos">
+        <div class="horo">
+          <span class="horo-label"><span class="horo-dot on"></span>Tiempo encendido</span>
+          <span class="horo-val" id="vHoroOn">—</span>
+          <span class="horo-sub">marcha actual de la bomba</span>
+        </div>
+        <div class="horo">
+          <span class="horo-label"><span class="horo-dot off"></span>Tiempo apagado</span>
+          <span class="horo-val" id="vHoroOff">—</span>
+          <span class="horo-sub">lo que estuvo apagada</span>
+        </div>
+      </div>
       <button id="btnUpdate" class="btn ghost update-btn">Actualizar firmware desde la nube</button>
     </div>
 
@@ -146,13 +158,6 @@
         <span class="label">Esperas de seguridad</span>
         <span class="big small" id="vWait">Sin esperas activas</span>
         <span class="sub" id="vWaitSub">—</span>
-      </div>
-      <div class="card stat">
-        <span class="label">Tiempos</span>
-        <span class="big small" id="vHoroOn">—</span>
-        <span class="sub">tiempo encendido (marcha actual)</span>
-        <span class="big small" id="vHoroOff">—</span>
-        <span class="sub">tiempo que estuvo apagado</span>
       </div>
       <div class="card stat">
         <span class="label">Red WiFi del equipo</span>
