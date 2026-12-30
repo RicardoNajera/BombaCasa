@@ -34,6 +34,8 @@ Comandos (texto terminado en `\n`):
 
 - `SCAN`
 - `CONN|ssid|password`
+- `SAVE|ssid|password`
+- `MODE|AUTO` / `MODE|MANUAL`
 - `STATUS`
 - `PING`
 

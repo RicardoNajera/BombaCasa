@@ -116,6 +116,10 @@ async function connectBle() {
     status = null;
     showApp();
     setConnState(true);
+    const savedNow = getSaved();
+    for (const ssid of Object.keys(savedNow)) {
+      await sendCmd(`SAVE|${ssid}|${savedNow[ssid]}`);
+    }
     await sendCmd('STATUS');
     requestScan();
   } catch (e) {
@@ -182,6 +186,9 @@ function handleLine(line) {
       break;
     case 'WIFI':
       onWifiResult(p);
+      break;
+    case 'MODE':
+      toast(`Modo ${p[2] || ''} aplicado en el equipo`, 'ok');
       break;
     default:
       break;
@@ -266,6 +273,12 @@ function renderStatus() {
 
   $('lastUpdate').textContent = 'Actualizado ' + new Date().toLocaleTimeString() +
     ' · el equipo envía datos cada 0,5 s';
+}
+
+function elegirModo(modo) {
+  $('modeModal').classList.add('hidden');
+  sendCmd('MODE|' + modo);
+  toast(modo === 'AUTO' ? 'Modo automático seleccionado' : 'Modo manual seleccionado', 'ok');
 }
 
 function requestScan() {
@@ -389,6 +402,7 @@ function onWifiResult(p) {
     toast(`Conectado a ${ssid} · IP ${ip}`, 'ok');
     renderSaved();
     renderNetworks();
+    $('modeModal').classList.remove('hidden');
   } else {
     pendingConnect = null;
     $('wifiState').textContent = `No se pudo conectar a ${ssid}`;
@@ -443,6 +457,8 @@ function renderSaved() {
 function init() {
   $('btnConnect').addEventListener('click', connectBle);
   $('btnScan').addEventListener('click', requestScan);
+  $('btnModeAuto').addEventListener('click', () => elegirModo('AUTO'));
+  $('btnModeManual').addEventListener('click', () => elegirModo('MANUAL'));
 
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.addEventListener('click', () => {

@@ -175,6 +175,20 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:14px 20px
 .toast.bad{border-color:rgba(248,113,113,.45);color:#fecaca}
 @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+.modal{
+  position:fixed;inset:0;z-index:60;background:rgba(4,10,20,.72);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:toastIn .25s ease;
+}
+.modal-card{
+  width:100%;max-width:420px;padding:26px 24px;
+  display:flex;flex-direction:column;gap:12px;text-align:center;
+}
+.modal-card h3{margin:0;font-size:21px}
+.modal-card .sub{margin:0 0 6px}
+.modal-card .btn{width:100%}
+
 @media (max-width:520px){
   .top{padding:14px 14px 4px}
   main{padding:12px 14px 50px}
