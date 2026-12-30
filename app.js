@@ -104,12 +104,17 @@ async function sendCmd(cmd) {
 }
 
 function connectCloud() {
-  const id = localStorage.getItem(DEV_KEY);
-  if (!id || typeof mqtt === 'undefined') return false;
+  if (typeof mqtt === 'undefined') return false;
   if (mqttClient) return true;
+  const id = localStorage.getItem(DEV_KEY);
 
-  showView('view-dash');
-  $('lastUpdate').textContent = 'Conectando a la nube...';
+  if (id) {
+    showView('view-dash');
+    $('lastUpdate').textContent = 'Conectando a la nube...';
+  } else {
+    showView('view-redirect');
+    $('redirSub').textContent = 'Buscando tu equipo en la nube...';
+  }
 
   try {
     mqttClient = mqtt.connect(MQTT_URL, {
@@ -125,12 +130,32 @@ function connectCloud() {
   mqttClient.on('connect', () => {
     cloudConectado = true;
     setConnState(true);
-    mqttClient.subscribe(`bombacasa/${id}/status`, { qos: 0 });
-    mqttClient.publish(`bombacasa/${id}/cmd`, 'STATUS');
-    $('lastUpdate').textContent = 'Conectado a la nube · esperando datos...';
+    const cur = localStorage.getItem(DEV_KEY);
+    if (cur) {
+      mqttClient.subscribe(`bombacasa/${cur}/status`, { qos: 0 });
+      mqttClient.publish(`bombacasa/${cur}/cmd`, 'STATUS');
+      $('lastUpdate').textContent = 'Conectado a la nube · esperando datos...';
+    } else {
+      mqttClient.subscribe('bombacasa/+/status');
+    }
   });
 
   mqttClient.on('message', (topic, payload) => {
+    const m = /^bombacasa\/([0-9a-f]+)\/status$/.exec(topic);
+    if (m) {
+      const topicId = m[1];
+      const cur = localStorage.getItem(DEV_KEY);
+      if (!cur) {
+        localStorage.setItem(DEV_KEY, topicId);
+        mqttClient.unsubscribe('bombacasa/+/status');
+        mqttClient.subscribe(`bombacasa/${topicId}/status`, { qos: 0 });
+        mqttClient.publish(`bombacasa/${topicId}/cmd`, 'STATUS');
+        showView('view-dash');
+        toast('Equipo encontrado en la nube: ' + topicId, 'ok');
+      } else if (topicId !== cur) {
+        return;
+      }
+    }
     const txt = payload.toString();
     txt.split(/\r?\n/).forEach((l) => {
       const s = l.trim();
@@ -564,6 +589,23 @@ function init() {
   const devGuardado = localStorage.getItem(DEV_KEY);
   if (devGuardado && typeof mqtt !== 'undefined') {
     connectCloud();
+  } else if (typeof mqtt !== 'undefined') {
+    connectCloud();
+    setTimeout(() => {
+      if (localStorage.getItem(DEV_KEY)) return;
+      const ipGuardada = localStorage.getItem(IP_KEY);
+      if (ipGuardada) {
+        window.location.href = 'http://' + ipGuardada + '/';
+        return;
+      }
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) { /* nada */ }
+        mqttClient = null;
+      }
+      cloudConectado = false;
+      showView('view-connect');
+      $('btError').textContent = 'No se encontró el equipo en la nube. Conéctate por Bluetooth.';
+    }, 9000);
   } else {
     const ipGuardada = localStorage.getItem(IP_KEY);
     if (ipGuardada) {
