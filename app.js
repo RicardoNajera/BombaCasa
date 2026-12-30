@@ -4,6 +4,7 @@ const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const SAVED_KEY = 'bombacasa_wifi_v1';
+const IP_KEY = 'bombacasa_ip';
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,6 +20,7 @@ let status = null;
 let lastStatusAt = 0;
 let resultNext = 'mode';
 let resultTimer = null;
+let redirTimer = null;
 
 function getSaved() {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '{}'); }
@@ -335,6 +337,7 @@ function onWifiResult(p) {
     }
     pendingConnect = null;
     const ip = p[3] || '';
+    if (ip) localStorage.setItem(IP_KEY, ip);
     ico.textContent = '✓';
     ico.classList.remove('bad');
     $('resTitle').textContent = 'Conexión satisfactoria';
@@ -459,6 +462,13 @@ function elegirModo(modo) {
 function init() {
   $('btnConnect').addEventListener('click', connectBle);
   $('btnScan').addEventListener('click', requestScan);
+  $('btnRedirBle').addEventListener('click', () => {
+    if (redirTimer) {
+      clearTimeout(redirTimer);
+      redirTimer = null;
+    }
+    showView('view-connect');
+  });
   $('resBtn').addEventListener('click', onResultBtn);
   $('btnModeAuto').addEventListener('click', () => elegirModo('AUTO'));
   $('btnModeManual').addEventListener('click', () => elegirModo('MANUAL'));
@@ -482,6 +492,16 @@ function init() {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  const ipGuardada = localStorage.getItem(IP_KEY);
+  if (ipGuardada) {
+    showView('view-redirect');
+    $('redirSub').textContent = `Abriendo el dashboard del equipo (${ipGuardada})...`;
+    redirTimer = setTimeout(() => {
+      redirTimer = null;
+      window.location.href = 'http://' + ipGuardada + '/';
+    }, 900);
   }
 
   setInterval(() => {
