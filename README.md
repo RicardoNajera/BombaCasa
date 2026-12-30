@@ -4,7 +4,7 @@ PWA para configurar el WiFi del equipo **BombaCasa** por Bluetooth (BLE) y monit
 
 ## Cómo se usa
 
-1. En el control físico, mantén pulsado el botón **10 segundos** para activar el Bluetooth del equipo (suena una melodía distinta).
+1. En el control físico, pulsa el botón **3 veces seguidas** y luego **mantenlo pulsado 5 segundos** para activar el Bluetooth del equipo (suena una melodía distinta).
 2. Abre la PWA en **Chrome o Edge** (Android, Windows o macOS) por HTTPS (por ejemplo GitHub Pages).
 3. Pulsa **Buscar y conectar por Bluetooth** y elige el equipo **BombaCasa**.
 4. Pestaña **WiFi**: se listan las redes cercanas.
