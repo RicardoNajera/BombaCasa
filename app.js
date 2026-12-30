@@ -489,10 +489,10 @@ function renderStatus() {
   $('pumpCore').textContent = s.bomba ? 'ON' : 'OFF';
   $('vPump').textContent = s.bomba ? 'ENCENDIDA' : 'APAGADA';
 
-  $('swAuto').classList.toggle('on', s.modo === 'AUTO');
-  $('swAuto').classList.toggle('dim', s.modo === 'MANUAL');
-  $('swManual').classList.toggle('on', s.modo === 'MANUAL');
-  $('swManual').classList.toggle('dim', s.modo === 'AUTO');
+  const esManual = s.modo === 'MANUAL';
+  $('modeSwitch').classList.toggle('manual', esManual);
+  $('msAuto').classList.toggle('active', !esManual);
+  $('msManual').classList.toggle('active', esManual);
 
   $('btnPump').disabled = (s.modo !== 'MANUAL');
   $('btnPump').textContent = s.modo !== 'MANUAL'
@@ -569,13 +569,15 @@ function init() {
     sendCmd('PUMP');
     toast('Orden de bomba enviada');
   });
-  $('swAuto').addEventListener('click', () => {
-    sendCmd('MODE|AUTO');
-    toast('Cambiando a modo automático');
-  });
-  $('swManual').addEventListener('click', () => {
-    sendCmd('MODE|MANUAL');
-    toast('Cambiando a modo manual');
+  $('msTrack').addEventListener('click', () => {
+    const esManual = status ? status.modo === 'MANUAL' : false;
+    if (esManual) {
+      sendCmd('MODE|AUTO');
+      toast('Cambiando a modo automático');
+    } else {
+      sendCmd('MODE|MANUAL');
+      toast('Cambiando a modo manual');
+    }
   });
 
   $('btHint').textContent = navigator.bluetooth

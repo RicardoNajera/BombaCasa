@@ -212,6 +212,32 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:14px 20px
 .pumpVisual.on .pumpCore{color:#052e1f;background:linear-gradient(135deg,#6ee7b7,#34d399);border-color:transparent;box-shadow:0 0 26px rgba(52,211,153,.45)}
 .pumpVisual.on + .pump-info .pump-state{color:#6ee7b7;text-shadow:0 0 22px rgba(52,211,153,.45)}
 
+.mode-switch{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:6px 0 2px;
+}
+.ms-label{
+  font-weight:700;font-size:15.5px;color:var(--muted);
+  transition:color .25s ease, text-shadow .25s ease;cursor:default;
+}
+.ms-label.active{color:#e0f2fe;text-shadow:0 0 16px rgba(56,189,248,.45)}
+.ms-track{
+  width:64px;height:32px;border-radius:99px;border:0;cursor:pointer;flex:none;
+  background:linear-gradient(135deg,var(--aqua),var(--aqua-2));
+  position:relative;transition:background .3s ease;box-shadow:0 0 18px rgba(34,211,238,.35);
+  padding:0;
+}
+.ms-track i{
+  position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);
+  transition:left .25s cubic-bezier(.32,.72,0,1);
+}
+.mode-switch.manual .ms-track{
+  background:linear-gradient(135deg,#34d399,#22d3ee);
+  box-shadow:0 0 18px rgba(52,211,153,.4);
+}
+.mode-switch.manual .ms-track i{left:36px}
+
 .switch-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .switch-card{
   border:1px solid var(--line);background:var(--panel-2);border-radius:16px;

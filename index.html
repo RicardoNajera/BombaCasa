@@ -108,21 +108,10 @@
           <span class="sub" id="ctrlSub">—</span>
         </div>
       </div>
-      <div class="switch-row">
-        <button id="swAuto" class="switch-card">
-          <span class="sw-head">
-            <span class="sw-title">Automático</span>
-            <span class="sw-track"><i></i></span>
-          </span>
-          <span class="sw-sub">Controlado por el sensor de nivel</span>
-        </button>
-        <button id="swManual" class="switch-card">
-          <span class="sw-head">
-            <span class="sw-title">Manual</span>
-            <span class="sw-track"><i></i></span>
-          </span>
-          <span class="sw-sub">Control desde esta página</span>
-        </button>
+      <div class="mode-switch" id="modeSwitch">
+        <span class="ms-label active" id="msAuto">Automático</span>
+        <button class="ms-track" id="msTrack" aria-label="Cambiar modo"><i></i></button>
+        <span class="ms-label" id="msManual">Manual</span>
       </div>
       <button id="btnPump" class="btn primary pump-btn">Encender bomba</button>
     </div>
