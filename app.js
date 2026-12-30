@@ -53,6 +53,15 @@ function fmtDur(sec) {
   return `${s} s`;
 }
 
+function fmtHMS(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(h)}:${p(m)}:${p(s)}`;
+}
+
 function signalLevel(rssi) {
   if (rssi >= -55) return 4;
   if (rssi >= -67) return 3;
@@ -529,8 +538,8 @@ function renderStatus() {
     $('vWaitSub').textContent = waits.length > 1 ? waits[1] : 'Cuenta regresiva en curso';
   }
 
-  $('vHoroOn').textContent = `${s.horoOn} s`;
-  $('vHoroOff').textContent = `${s.horoOff} s`;
+  $('vHoroOn').textContent = fmtHMS(s.horoOn);
+  $('vHoroOff').textContent = fmtHMS(s.horoOff);
 
   if (s.wifi) {
     $('vWifi').textContent = s.ssid || 'Conectado';
