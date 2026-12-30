@@ -269,6 +269,15 @@ main{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:14px 20px
 .pump-btn{width:100%;padding:15px 22px;font-size:16px;border-radius:15px}
 .pump-btn:disabled{background:rgba(100,116,139,.28);color:#94a3b8;box-shadow:none;opacity:.8;filter:grayscale(.4)}
 
+.mode-explain{
+  font-size:13.5px;line-height:1.55;color:#cfe6ff;
+  background:rgba(56,189,248,.10);
+  border-left:3px solid var(--aqua);
+  border-radius:12px;padding:12px 14px;
+}
+.mode-explain b{color:#fff}
+.mode-explain.manual{background:rgba(52,211,153,.10);border-left-color:#34d399}
+
 .led-stage{display:flex;align-items:center;justify-content:center;padding:10px 0 6px}
 .led-orb{
   width:62px;height:62px;border-radius:50%;

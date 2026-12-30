@@ -502,6 +502,17 @@ function renderStatus() {
   $('modeSwitch').classList.toggle('manual', esManual);
   $('msAuto').classList.toggle('active', !esManual);
   $('msManual').classList.toggle('active', esManual);
+  const expl = $('modeExplain');
+  expl.classList.toggle('manual', esManual);
+  if (esManual) {
+    expl.innerHTML = '<b>Estás en modo MANUAL.</b> Tú decides cuándo funciona la bomba: ' +
+      'enciéndela o apágala con el botón de abajo, o con un toque del botón físico (espera 3 s). ' +
+      'El sensor de nivel no actúa en este modo.';
+  } else {
+    expl.innerHTML = '<b>Estás en modo AUTOMÁTICO.</b> La bomba funciona sola con el sensor de nivel (flotador): ' +
+      'se enciende si el nivel está bajo durante 10 s seguidos y se apaga cuando el tanque está lleno. ' +
+      'El botón de abajo queda bloqueado en este modo.';
+  }
 
   $('btnPump').disabled = (s.modo !== 'MANUAL');
   $('btnPump').textContent = s.modo !== 'MANUAL'
