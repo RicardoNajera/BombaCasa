@@ -483,14 +483,24 @@ function renderStatus() {
   if (!status) return;
   const s = status;
 
-  $('cardPump').classList.toggle('on', s.bomba);
+  const pumpBox = $('pumpBox');
+  pumpBox.classList.toggle('on', s.bomba);
+  pumpBox.classList.toggle('off', !s.bomba);
   $('pumpCore').textContent = s.bomba ? 'ON' : 'OFF';
   $('vPump').textContent = s.bomba ? 'ENCENDIDA' : 'APAGADA';
 
-  $('vMode').textContent = s.modo === 'AUTO' ? 'Automático' : 'Manual';
-  $('vModeSub').textContent = s.modo === 'AUTO'
-    ? 'La bomba la decide el sensor de nivel'
-    : 'La bomba la decides tú';
+  $('swAuto').classList.toggle('on', s.modo === 'AUTO');
+  $('swAuto').classList.toggle('dim', s.modo === 'MANUAL');
+  $('swManual').classList.toggle('on', s.modo === 'MANUAL');
+  $('swManual').classList.toggle('dim', s.modo === 'AUTO');
+
+  $('btnPump').disabled = (s.modo !== 'MANUAL');
+  $('btnPump').textContent = s.modo !== 'MANUAL'
+    ? 'Bomba controlada por el sensor'
+    : (s.bomba ? 'Apagar bomba' : 'Encender bomba');
+  $('ctrlSub').textContent = s.modo === 'MANUAL'
+    ? (s.bomba ? 'Bomba encendida · control manual' : 'Bomba apagada · control manual')
+    : 'La bomba la decide el sensor de nivel';
 
   $('vSensor').textContent = s.sensor ? 'Pide agua' : 'Tanque lleno';
   $('vSensorSub').textContent = s.sensor
@@ -500,9 +510,13 @@ function renderStatus() {
   $('vBtn').textContent = s.boton ? 'Presionado' : 'En reposo';
   $('vBtnSub').textContent = s.boton ? 'El botón físico está pulsado' : 'Botón físico libre';
 
-  const led = Math.max(0, Math.min(100, s.led));
-  $('vLed').style.width = led + '%';
-  $('vLedTxt').textContent = led + ' % de brillo';
+  const orb = $('ledOrb');
+  orb.classList.remove('breath', 'on', 'off');
+  if (s.modo === 'AUTO') orb.classList.add('breath');
+  else orb.classList.add(s.bomba ? 'on' : 'off');
+  $('vLedTxt').textContent = s.modo === 'AUTO'
+    ? 'Respiración automática (0 % ↔ 100 %)'
+    : (s.bomba ? 'Encendido fijo al 100 %' : 'Apagado (0 %)');
 
   const waits = [];
   if (s.esperaMotor >= 0) waits.push(`Protección del motor: la bomba cambiará en ${s.esperaMotor} s`);
@@ -525,13 +539,6 @@ function renderStatus() {
     $('vWifi').textContent = 'Sin WiFi';
     $('vWifiSub').textContent = 'Sin conexión a la red';
   }
-
-  $('btnDashAuto').classList.toggle('selected', s.modo === 'AUTO');
-  $('btnDashManual').classList.toggle('selected', s.modo === 'MANUAL');
-  $('btnPump').disabled = (s.modo !== 'MANUAL');
-  $('ctrlSub').textContent = s.modo === 'MANUAL'
-    ? 'El botón de bomba enciende/apaga (espera de protección 3 s).'
-    : 'La bomba la controla el sensor; cambia a manual para encender/apagar.';
 
   $('lastUpdate').textContent = 'Actualizado ' + new Date().toLocaleTimeString() +
     ' · el equipo envía datos cada 0,5 s';
@@ -562,11 +569,11 @@ function init() {
     sendCmd('PUMP');
     toast('Orden de bomba enviada');
   });
-  $('btnDashAuto').addEventListener('click', () => {
+  $('swAuto').addEventListener('click', () => {
     sendCmd('MODE|AUTO');
     toast('Cambiando a modo automático');
   });
-  $('btnDashManual').addEventListener('click', () => {
+  $('swManual').addEventListener('click', () => {
     sendCmd('MODE|MANUAL');
     toast('Cambiando a modo manual');
   });

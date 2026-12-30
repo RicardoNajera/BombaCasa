@@ -96,20 +96,38 @@
   </section>
 
   <section id="view-dash" class="view hidden">
-    <div class="grid">
-      <div class="card stat" id="cardPump">
-        <span class="label">Bomba</span>
-        <div class="pumpVisual">
+    <div class="card ctrl-card">
+      <div class="pump-live">
+        <div class="pumpVisual" id="pumpBox">
           <div class="pumpRing" id="pumpRing"></div>
           <div class="pumpCore" id="pumpCore">OFF</div>
         </div>
-        <span class="value" id="vPump">—</span>
+        <div class="pump-info">
+          <span class="label">Estado de la bomba · en vivo</span>
+          <div class="pump-state" id="vPump">—</div>
+          <span class="sub" id="ctrlSub">—</span>
+        </div>
       </div>
-      <div class="card stat">
-        <span class="label">Modo de trabajo</span>
-        <span class="big" id="vMode">—</span>
-        <span class="sub" id="vModeSub">—</span>
+      <div class="switch-row">
+        <button id="swAuto" class="switch-card">
+          <span class="sw-head">
+            <span class="sw-title">Automático</span>
+            <span class="sw-track"><i></i></span>
+          </span>
+          <span class="sw-sub">Controlado por el sensor de nivel</span>
+        </button>
+        <button id="swManual" class="switch-card">
+          <span class="sw-head">
+            <span class="sw-title">Manual</span>
+            <span class="sw-track"><i></i></span>
+          </span>
+          <span class="sw-sub">Control desde esta página</span>
+        </button>
       </div>
+      <button id="btnPump" class="btn primary pump-btn">Encender bomba</button>
+    </div>
+
+    <div class="grid">
       <div class="card stat">
         <span class="label">Sensor de nivel</span>
         <span class="big" id="vSensor">—</span>
@@ -122,7 +140,7 @@
       </div>
       <div class="card stat">
         <span class="label">Indicador LED</span>
-        <div class="bar"><div class="barFill" id="vLed"></div></div>
+        <div class="led-stage"><div class="led-orb" id="ledOrb"></div></div>
         <span class="sub" id="vLedTxt">—</span>
       </div>
       <div class="card stat wide" id="cardWait">
@@ -141,15 +159,6 @@
         <span class="label">Red WiFi del equipo</span>
         <span class="big small" id="vWifi">—</span>
         <span class="sub" id="vWifiSub">—</span>
-      </div>
-      <div class="card stat wide">
-        <span class="label">Control</span>
-        <div class="ctrl-row">
-          <button id="btnPump" class="btn primary">Encender / Apagar bomba (manual)</button>
-          <button id="btnDashAuto" class="btn ghost">Modo automático</button>
-          <button id="btnDashManual" class="btn ghost">Modo manual</button>
-        </div>
-        <span class="sub" id="ctrlSub">El botón de bomba actúa en modo manual.</span>
       </div>
     </div>
     <p class="updated" id="lastUpdate">—</p>
