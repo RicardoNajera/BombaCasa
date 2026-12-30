@@ -158,7 +158,7 @@ function onDisconnected() {
   toast('Conexión Bluetooth perdida', 'bad');
   $('view-app').classList.add('hidden');
   $('view-connect').classList.remove('hidden');
-  $('btError').textContent = 'Se perdió la conexión. Mantén pulsado el botón del equipo 10 s y vuelve a conectar.';
+  $('btError').textContent = 'Se perdió la conexión. Pulsa 4 veces el botón del equipo y mantenlo 3 s, y vuelve a conectar.';
 }
 
 function handleLine(line) {
