@@ -1,4 +1,4 @@
-const CACHE = 'bombacasa-v2';
+const CACHE = 'bombacasa-v3';
 const ASSETS = [
   './',
   './index.html',
