@@ -529,8 +529,8 @@ function renderStatus() {
     $('vWaitSub').textContent = waits.length > 1 ? waits[1] : 'Cuenta regresiva en curso';
   }
 
-  $('vHoroOn').textContent = fmtDur(s.horoOn);
-  $('vHoroOff').textContent = fmtDur(s.horoOff);
+  $('vHoroOn').textContent = `${s.horoOn} s`;
+  $('vHoroOff').textContent = `${s.horoOff} s`;
 
   if (s.wifi) {
     $('vWifi').textContent = s.ssid || 'Conectado';

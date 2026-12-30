@@ -13,7 +13,11 @@
   --radius:22px;
   --shadow:0 20px 50px rgba(0,0,0,.45);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{outline:none;-webkit-appearance:none;appearance:none}
+button:focus,button:focus-visible{outline:none}
+.ms-track:focus{box-shadow:0 0 18px rgba(34,211,238,.35)}
+.mode-switch.manual .ms-track:focus{box-shadow:0 0 18px rgba(52,211,153,.4)}
 html,body{height:100%}
 body{
   margin:0;
