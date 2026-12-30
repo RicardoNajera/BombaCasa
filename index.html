@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BombaCasa</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" class="logo">
+    <div>
+      <h1>BombaCasa</h1>
+      <p id="connSub">Control inteligente de bomba</p>
+    </div>
+  </div>
+  <span class="pill" id="connPill">Desconectado</span>
+</header>
+
+<main>
+  <section id="view-connect" class="view">
+    <div class="card hero">
+      <div class="drop">
+        <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+          <defs>
+            <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7dd3fc"/>
+              <stop offset="1" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6c9 11 18 21.5 18 32a18 18 0 1 1-36 0C14 27.5 23 17 32 6z" fill="url(#dg)"/>
+          <circle cx="26" cy="38" r="4" fill="#e0f2fe" opacity=".7"/>
+        </svg>
+      </div>
+      <h2>Conecta con tu equipo</h2>
+      <p>Mantén pulsado el botón del control <strong>10 segundos</strong> para activar el Bluetooth. Después pulsa el botón de abajo.</p>
+      <button id="btnConnect" class="btn primary">Buscar y conectar por Bluetooth</button>
+      <p class="hint" id="btHint">Funciona en Chrome o Edge (Android, Windows, macOS).</p>
+      <p class="err" id="btError"></p>
+    </div>
+  </section>
+
+  <section id="view-app" class="view hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="monitor">Monitor</button>
+      <button class="tab" data-tab="wifi">WiFi</button>
+    </div>
+
+    <div id="tab-monitor" class="tabpane">
+      <div class="grid">
+        <div class="card stat" id="cardPump">
+          <span class="label">Bomba</span>
+          <div class="pumpVisual">
+            <div class="pumpRing" id="pumpRing"></div>
+            <div class="pumpCore" id="pumpCore">OFF</div>
+          </div>
+          <span class="value" id="vPump">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Modo de trabajo</span>
+          <span class="big" id="vMode">—</span>
+          <span class="sub" id="vModeSub">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Sensor de nivel</span>
+          <span class="big" id="vSensor">—</span>
+          <span class="sub" id="vSensorSub">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Botón físico</span>
+          <span class="big" id="vBtn">—</span>
+          <span class="sub" id="vBtnSub">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Indicador LED</span>
+          <div class="bar"><div class="barFill" id="vLed"></div></div>
+          <span class="sub" id="vLedTxt">—</span>
+        </div>
+        <div class="card stat wide" id="cardWait">
+          <span class="label">Esperas de seguridad</span>
+          <span class="big small" id="vWait">Sin esperas activas</span>
+          <span class="sub" id="vWaitSub">—</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Horómetro</span>
+          <span class="big small" id="vHoroOn">—</span>
+          <span class="sub">tiempo encendida</span>
+          <span class="big small" id="vHoroOff">—</span>
+          <span class="sub">tiempo apagada</span>
+        </div>
+        <div class="card stat">
+          <span class="label">Red WiFi del equipo</span>
+          <span class="big small" id="vWifi">—</span>
+          <span class="sub" id="vWifiSub">—</span>
+        </div>
+      </div>
+      <p class="updated" id="lastUpdate">—</p>
+    </div>
+
+    <div id="tab-wifi" class="tabpane hidden">
+      <div class="card wifi-head">
+        <div>
+          <h3>Configurar WiFi</h3>
+          <p class="sub" id="wifiState">—</p>
+        </div>
+        <button id="btnScan" class="btn small">Buscar redes</button>
+      </div>
+      <div id="netList" class="netlist"></div>
+      <div id="savedWrap" class="card saved hidden">
+        <h3>Redes guardadas</h3>
+        <div id="savedList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toasts" class="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>
