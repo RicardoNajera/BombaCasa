@@ -17,6 +17,7 @@ let scanPending = false;
 let pendingConnect = null;
 let status = null;
 let lastStatusAt = 0;
+let cierreBleEsperado = false;
 
 function getSaved() {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '{}'); }
@@ -114,6 +115,7 @@ async function connectBle() {
     connected = true;
     rxBuffer = '';
     status = null;
+    cierreBleEsperado = false;
     showApp();
     setConnState(true);
     const savedNow = getSaved();
@@ -159,9 +161,15 @@ function onDisconnected() {
   rxChar = null;
   txChar = null;
   setConnState(false);
-  toast('Conexión Bluetooth perdida', 'bad');
   $('view-app').classList.add('hidden');
   $('view-connect').classList.remove('hidden');
+  if (cierreBleEsperado) {
+    cierreBleEsperado = false;
+    toast('Equipo configurado. Bluetooth cerrado.', 'ok');
+    $('btError').textContent = 'Listo: el equipo ya está en el modo elegido. Puedes controlarlo desde su página web.';
+    return;
+  }
+  toast('Conexión Bluetooth perdida', 'bad');
   $('btError').textContent = 'Se perdió la conexión. Pulsa 4 veces el botón del equipo y mantenlo 3 s, y vuelve a conectar.';
 }
 
@@ -277,6 +285,7 @@ function renderStatus() {
 
 function elegirModo(modo) {
   $('modeModal').classList.add('hidden');
+  cierreBleEsperado = true;
   sendCmd('MODE|' + modo);
   toast(modo === 'AUTO' ? 'Modo automático seleccionado' : 'Modo manual seleccionado', 'ok');
 }
