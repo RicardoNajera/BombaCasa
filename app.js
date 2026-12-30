@@ -5,6 +5,8 @@ const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const SAVED_KEY = 'bombacasa_wifi_v1';
 const IP_KEY = 'bombacasa_ip';
+const DEV_KEY = 'bombacasa_dev';
+const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,6 +23,8 @@ let lastStatusAt = 0;
 let resultNext = 'mode';
 let resultTimer = null;
 let redirTimer = null;
+let mqttClient = null;
+let cloudConectado = false;
 
 function getSaved() {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '{}'); }
@@ -80,17 +84,67 @@ async function writeChunk(chunk) {
 }
 
 async function sendCmd(cmd) {
-  if (!rxChar || !connected) return;
-  const data = new TextEncoder().encode(cmd + '\n');
-  for (let i = 0; i < data.length; i += 18) {
-    try {
-      await writeChunk(data.slice(i, i + 18));
-    } catch (e) {
-      toast('Error enviando datos al equipo', 'bad');
-      return;
+  if (connected && rxChar) {
+    const data = new TextEncoder().encode(cmd + '\n');
+    for (let i = 0; i < data.length; i += 18) {
+      try {
+        await writeChunk(data.slice(i, i + 18));
+      } catch (e) {
+        toast('Error enviando datos al equipo', 'bad');
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 15));
     }
-    await new Promise((r) => setTimeout(r, 15));
+    return;
   }
+  if (mqttClient && cloudConectado) {
+    const id = localStorage.getItem(DEV_KEY);
+    if (id) mqttClient.publish(`bombacasa/${id}/cmd`, cmd);
+  }
+}
+
+function connectCloud() {
+  const id = localStorage.getItem(DEV_KEY);
+  if (!id || typeof mqtt === 'undefined') return false;
+  if (mqttClient) return true;
+
+  showView('view-dash');
+  $('lastUpdate').textContent = 'Conectando a la nube...';
+
+  try {
+    mqttClient = mqtt.connect(MQTT_URL, {
+      clientId: 'pwa_' + Math.random().toString(16).slice(2, 10),
+      reconnectPeriod: 4000,
+      connectTimeout: 6000,
+      keepalive: 30
+    });
+  } catch (e) {
+    return false;
+  }
+
+  mqttClient.on('connect', () => {
+    cloudConectado = true;
+    setConnState(true);
+    mqttClient.subscribe(`bombacasa/${id}/status`, { qos: 0 });
+    mqttClient.publish(`bombacasa/${id}/cmd`, 'STATUS');
+    $('lastUpdate').textContent = 'Conectado a la nube · esperando datos...';
+  });
+
+  mqttClient.on('message', (topic, payload) => {
+    const txt = payload.toString();
+    txt.split(/\r?\n/).forEach((l) => {
+      const s = l.trim();
+      if (s) handleLine(s);
+    });
+  });
+
+  const caido = () => {
+    cloudConectado = false;
+    setConnState(false);
+  };
+  mqttClient.on('close', caido);
+  mqttClient.on('offline', caido);
+  return true;
 }
 
 function showView(id) {
@@ -197,6 +251,9 @@ function handleLine(line) {
 
 function onHello(p) {
   const listaN = parseInt(p[3], 10) || 0;
+  if (p[4]) {
+    localStorage.setItem(DEV_KEY, p[4]);
+  }
   $('connSub').textContent = 'Equipo conectado · ' + (p[1] || 'BombaCasa');
   if (listaN === 0) {
     showWifiView();
@@ -504,14 +561,19 @@ function init() {
     }).catch(() => {});
   }
 
-  const ipGuardada = localStorage.getItem(IP_KEY);
-  if (ipGuardada) {
-    showView('view-redirect');
-    $('redirSub').textContent = `Abriendo el dashboard del equipo (${ipGuardada})...`;
-    redirTimer = setTimeout(() => {
-      redirTimer = null;
-      window.location.href = 'http://' + ipGuardada + '/';
-    }, 400);
+  const devGuardado = localStorage.getItem(DEV_KEY);
+  if (devGuardado && typeof mqtt !== 'undefined') {
+    connectCloud();
+  } else {
+    const ipGuardada = localStorage.getItem(IP_KEY);
+    if (ipGuardada) {
+      showView('view-redirect');
+      $('redirSub').textContent = `Abriendo el dashboard del equipo (${ipGuardada})...`;
+      redirTimer = setTimeout(() => {
+        redirTimer = null;
+        window.location.href = 'http://' + ipGuardada + '/';
+      }, 400);
+    }
   }
 
   setInterval(() => {
