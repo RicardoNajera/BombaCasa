@@ -48,90 +48,107 @@
     </div>
   </section>
 
-  <section id="view-app" class="view hidden">
-    <div class="tabs">
-      <button class="tab active" data-tab="monitor">Monitor</button>
-      <button class="tab" data-tab="wifi">WiFi</button>
+  <section id="view-wifi" class="view hidden">
+    <div class="card wifi-head">
+      <div>
+        <h3>Conéctate a una red WiFi</h3>
+        <p class="sub" id="wifiState">Buscando redes cercanas...</p>
+      </div>
+      <button id="btnScan" class="btn small">Buscar redes</button>
     </div>
+    <div id="netList" class="netlist"></div>
+  </section>
 
-    <div id="tab-monitor" class="tabpane">
-      <div class="grid">
-        <div class="card stat" id="cardPump">
-          <span class="label">Bomba</span>
-          <div class="pumpVisual">
-            <div class="pumpRing" id="pumpRing"></div>
-            <div class="pumpCore" id="pumpCore">OFF</div>
-          </div>
-          <span class="value" id="vPump">—</span>
-        </div>
-        <div class="card stat">
-          <span class="label">Modo de trabajo</span>
-          <span class="big" id="vMode">—</span>
-          <span class="sub" id="vModeSub">—</span>
-        </div>
-        <div class="card stat">
-          <span class="label">Sensor de nivel</span>
-          <span class="big" id="vSensor">—</span>
-          <span class="sub" id="vSensorSub">—</span>
-        </div>
-        <div class="card stat">
-          <span class="label">Botón físico</span>
-          <span class="big" id="vBtn">—</span>
-          <span class="sub" id="vBtnSub">—</span>
-        </div>
-        <div class="card stat">
-          <span class="label">Indicador LED</span>
-          <div class="bar"><div class="barFill" id="vLed"></div></div>
-          <span class="sub" id="vLedTxt">—</span>
-        </div>
-        <div class="card stat wide" id="cardWait">
-          <span class="label">Esperas de seguridad</span>
-          <span class="big small" id="vWait">Sin esperas activas</span>
-          <span class="sub" id="vWaitSub">—</span>
-        </div>
-        <div class="card stat">
-          <span class="label">Horómetro</span>
-          <span class="big small" id="vHoroOn">—</span>
-          <span class="sub">tiempo encendida</span>
-          <span class="big small" id="vHoroOff">—</span>
-          <span class="sub">tiempo apagada</span>
-        </div>
-        <div class="card stat">
-          <span class="label">Red WiFi del equipo</span>
-          <span class="big small" id="vWifi">—</span>
-          <span class="sub" id="vWifiSub">—</span>
-        </div>
-      </div>
-      <p class="updated" id="lastUpdate">—</p>
-    </div>
-
-    <div id="tab-wifi" class="tabpane hidden">
-      <div class="card wifi-head">
-        <div>
-          <h3>Configurar WiFi</h3>
-          <p class="sub" id="wifiState">—</p>
-        </div>
-        <button id="btnScan" class="btn small">Buscar redes</button>
-      </div>
-      <div id="netList" class="netlist"></div>
-      <div id="savedWrap" class="card saved hidden">
-        <h3>Redes guardadas</h3>
-        <div id="savedList"></div>
-      </div>
+  <section id="view-connecting" class="view hidden">
+    <div class="card hero">
+      <div class="spinner"></div>
+      <h2>Conectando...</h2>
+      <p id="connSsid">Estableciendo conexión con la red WiFi</p>
     </div>
   </section>
-</main>
 
-<div id="modeModal" class="modal hidden">
-  <div class="card modal-card">
-    <h3>¡WiFi conectado!</h3>
-    <p class="sub">¿Cómo quieres usar el equipo?</p>
-    <button id="btnModeAuto" class="btn primary">Automático (con sensor de nivel)</button>
-    <button id="btnModeManual" class="btn ghost">Manual (sin sensor / sensor dañado)</button>
-  </div>
-</div>
+  <section id="view-result" class="view hidden">
+    <div class="card hero">
+      <div class="result-ico" id="resIcon">✓</div>
+      <h2 id="resTitle">Conexión satisfactoria</h2>
+      <p id="resSub"></p>
+      <button id="resBtn" class="btn primary">Continuar</button>
+    </div>
+  </section>
+
+  <section id="view-mode" class="view hidden">
+    <div class="card hero">
+      <div class="result-ico">✓</div>
+      <h2>¡WiFi conectado!</h2>
+      <p>¿Cómo quieres usar el equipo?</p>
+      <button id="btnModeAuto" class="btn primary wide-btn">Automático (con sensor de nivel)</button>
+      <button id="btnModeManual" class="btn ghost wide-btn">Manual (sin sensor / sensor dañado)</button>
+    </div>
+  </section>
+
+  <section id="view-dash" class="view hidden">
+    <div class="grid">
+      <div class="card stat" id="cardPump">
+        <span class="label">Bomba</span>
+        <div class="pumpVisual">
+          <div class="pumpRing" id="pumpRing"></div>
+          <div class="pumpCore" id="pumpCore">OFF</div>
+        </div>
+        <span class="value" id="vPump">—</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Modo de trabajo</span>
+        <span class="big" id="vMode">—</span>
+        <span class="sub" id="vModeSub">—</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Sensor de nivel</span>
+        <span class="big" id="vSensor">—</span>
+        <span class="sub" id="vSensorSub">—</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Botón físico</span>
+        <span class="big" id="vBtn">—</span>
+        <span class="sub" id="vBtnSub">—</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Indicador LED</span>
+        <div class="bar"><div class="barFill" id="vLed"></div></div>
+        <span class="sub" id="vLedTxt">—</span>
+      </div>
+      <div class="card stat wide" id="cardWait">
+        <span class="label">Esperas de seguridad</span>
+        <span class="big small" id="vWait">Sin esperas activas</span>
+        <span class="sub" id="vWaitSub">—</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Horómetro</span>
+        <span class="big small" id="vHoroOn">—</span>
+        <span class="sub">tiempo encendida</span>
+        <span class="big small" id="vHoroOff">—</span>
+        <span class="sub">tiempo apagada</span>
+      </div>
+      <div class="card stat">
+        <span class="label">Red WiFi del equipo</span>
+        <span class="big small" id="vWifi">—</span>
+        <span class="sub" id="vWifiSub">—</span>
+      </div>
+      <div class="card stat wide">
+        <span class="label">Control</span>
+        <div class="ctrl-row">
+          <button id="btnPump" class="btn primary">Encender / Apagar bomba (manual)</button>
+          <button id="btnDashAuto" class="btn ghost">Modo automático</button>
+          <button id="btnDashManual" class="btn ghost">Modo manual</button>
+        </div>
+        <span class="sub" id="ctrlSub">El botón de bomba actúa en modo manual.</span>
+      </div>
+    </div>
+    <p class="updated" id="lastUpdate">—</p>
+  </section>
+</main>
 
 <div id="toasts" class="toasts"></div>
 <script src="app.js"></script>
 </body>
 </html>
+

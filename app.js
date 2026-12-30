@@ -17,7 +17,8 @@ let scanPending = false;
 let pendingConnect = null;
 let status = null;
 let lastStatusAt = 0;
-let cierreBleEsperado = false;
+let resultNext = 'mode';
+let resultTimer = null;
 
 function getSaved() {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '{}'); }
@@ -90,6 +91,17 @@ async function sendCmd(cmd) {
   }
 }
 
+function showView(id) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+}
+
+function setConnState(ok) {
+  const pill = $('connPill');
+  pill.textContent = ok ? 'Conectado' : 'Desconectado';
+  pill.classList.toggle('ok', ok);
+}
+
 async function connectBle() {
   const errEl = $('btError');
   errEl.textContent = '';
@@ -115,15 +127,13 @@ async function connectBle() {
     connected = true;
     rxBuffer = '';
     status = null;
-    cierreBleEsperado = false;
-    showApp();
+    networks = [];
+    scanPending = false;
     setConnState(true);
-    const savedNow = getSaved();
-    for (const ssid of Object.keys(savedNow)) {
-      await sendCmd(`SAVE|${ssid}|${savedNow[ssid]}`);
-    }
+    showView('view-connecting');
+    $('connSsid').textContent = 'Leyendo la configuración del equipo...';
+    await sendCmd('INFO');
     await sendCmd('STATUS');
-    requestScan();
   } catch (e) {
     errEl.textContent = (e && e.message) ? e.message : 'No se pudo conectar con el equipo.';
   } finally {
@@ -143,32 +153,12 @@ function onTx(ev) {
   }
 }
 
-function showApp() {
-  $('view-connect').classList.add('hidden');
-  $('view-app').classList.remove('hidden');
-  renderSaved();
-  renderNetworks();
-}
-
-function setConnState(ok) {
-  const pill = $('connPill');
-  pill.textContent = ok ? 'Conectado' : 'Desconectado';
-  pill.classList.toggle('ok', ok);
-}
-
 function onDisconnected() {
   connected = false;
   rxChar = null;
   txChar = null;
   setConnState(false);
-  $('view-app').classList.add('hidden');
-  $('view-connect').classList.remove('hidden');
-  if (cierreBleEsperado) {
-    cierreBleEsperado = false;
-    toast('Equipo configurado. Bluetooth cerrado.', 'ok');
-    $('btError').textContent = 'Listo: el equipo ya está en el modo elegido. Puedes controlarlo desde su página web.';
-    return;
-  }
+  showView('view-connect');
   toast('Conexión Bluetooth perdida', 'bad');
   $('btError').textContent = 'Se perdió la conexión. Pulsa 4 veces el botón del equipo y mantenlo 3 s, y vuelve a conectar.';
 }
@@ -177,7 +167,7 @@ function handleLine(line) {
   const p = line.split('|');
   switch (p[0]) {
     case 'HELLO':
-      $('connSub').textContent = 'Equipo conectado · ' + (p[1] || 'BombaCasa');
+      onHello(p);
       break;
     case 'ST':
       parseStatus(p);
@@ -203,91 +193,20 @@ function handleLine(line) {
   }
 }
 
-function parseStatus(p) {
-  status = {
-    modo: p[1] === 'MANUAL' ? 'MANUAL' : 'AUTO',
-    bomba: p[2] === '1',
-    sensor: p[3] === '1',
-    boton: p[4] === '1',
-    led: parseInt(p[5], 10) || 0,
-    esperaMotor: parseInt(p[6], 10),
-    esperaFlotador: parseInt(p[7], 10),
-    horoOn: parseInt(p[8], 10) || 0,
-    horoOff: parseInt(p[9], 10) || 0,
-    wifi: p[10] === '1',
-    ssid: p[11] || '',
-    rssi: parseInt(p[12], 10) || 0,
-    ip: p[13] || ''
-  };
-  lastStatusAt = Date.now();
-  renderStatus();
+function onHello(p) {
+  const listaN = parseInt(p[3], 10) || 0;
+  $('connSub').textContent = 'Equipo conectado · ' + (p[1] || 'BombaCasa');
+  if (listaN === 0) {
+    showWifiView();
+  } else {
+    showView('view-mode');
+  }
 }
 
-function renderStatus() {
-  if (!status) return;
-  const s = status;
-
-  const cardPump = $('cardPump');
-  cardPump.classList.toggle('on', s.bomba);
-  $('pumpCore').textContent = s.bomba ? 'ON' : 'OFF';
-  $('vPump').textContent = s.bomba ? 'ENCENDIDA' : 'APAGADA';
-
-  $('vMode').textContent = s.modo === 'AUTO' ? 'Automático' : 'Manual';
-  $('vModeSub').textContent = s.modo === 'AUTO'
-    ? 'La bomba la decide el sensor de nivel'
-    : 'La bomba la decides tú con el botón';
-
-  $('vSensor').textContent = s.sensor ? 'Pide agua' : 'Tanque lleno';
-  $('vSensorSub').textContent = s.sensor
-    ? 'Nivel bajo detectado en el flotador'
-    : 'El flotador no pide agua';
-
-  $('vBtn').textContent = s.boton ? 'Presionado' : 'En reposo';
-  $('vBtnSub').textContent = s.boton
-    ? 'El botón físico está pulsado ahora mismo'
-    : 'Botón físico libre';
-
-  const led = Math.max(0, Math.min(100, s.led));
-  $('vLed').style.width = led + '%';
-  $('vLedTxt').textContent = led + ' % de brillo';
-
-  const waits = [];
-  if (s.esperaMotor >= 0) {
-    waits.push(`Protección del motor: la bomba cambiará en ${s.esperaMotor} s`);
-  }
-  if (s.esperaFlotador >= 0) {
-    waits.push(`Confirmando nivel del flotador: se aplicará en ${s.esperaFlotador} s`);
-  }
-  if (waits.length === 0) {
-    $('vWait').textContent = 'Sin esperas activas';
-    $('vWaitSub').textContent = 'Nada pendiente en este momento';
-  } else {
-    $('vWait').textContent = waits[0];
-    $('vWaitSub').textContent = waits.length > 1 ? waits[1] : 'Cuenta regresiva en curso';
-  }
-
-  $('vHoroOn').textContent = fmtDur(s.horoOn);
-  $('vHoroOff').textContent = fmtDur(s.horoOff);
-
-  if (s.wifi) {
-    $('vWifi').textContent = s.ssid || 'Conectado';
-    $('vWifiSub').textContent = `Señal ${rssiText(s.rssi).toLowerCase()} (${s.rssi} dBm) · IP ${s.ip}`;
-    $('wifiState').textContent = `Conectado a ${s.ssid}`;
-  } else {
-    $('vWifi').textContent = 'Sin WiFi';
-    $('vWifiSub').textContent = 'Configura una red en la pestaña WiFi';
-    $('wifiState').textContent = 'Sin conexión WiFi';
-  }
-
-  $('lastUpdate').textContent = 'Actualizado ' + new Date().toLocaleTimeString() +
-    ' · el equipo envía datos cada 0,5 s';
-}
-
-function elegirModo(modo) {
-  $('modeModal').classList.add('hidden');
-  cierreBleEsperado = true;
-  sendCmd('MODE|' + modo);
-  toast(modo === 'AUTO' ? 'Modo automático seleccionado' : 'Modo manual seleccionado', 'ok');
+function showWifiView() {
+  showView('view-wifi');
+  $('wifiState').textContent = 'Buscando redes cercanas...';
+  requestScan();
 }
 
 function requestScan() {
@@ -301,6 +220,9 @@ function requestScan() {
 function finishScan() {
   scanPending = false;
   networks.sort((a, b) => b.rssi - a.rssi);
+  $('wifiState').textContent = networks.length > 0
+    ? `Se encontraron ${networks.length} redes. Elige la tuya.`
+    : 'No se encontraron redes. Pulsa "Buscar redes".';
   renderNetworks();
 }
 
@@ -391,14 +313,20 @@ function renderNetworks() {
 
 async function doConnect(ssid, pass, remember) {
   pendingConnect = { ssid, pass, remember };
-  $('wifiState').textContent = `Conectando a ${ssid}...`;
-  toast(`Conectando a ${ssid}...`);
+  showView('view-connecting');
+  $('connSsid').textContent = `Conectando a ${ssid}...`;
   await sendCmd(`CONN|${ssid}|${pass}`);
 }
 
 function onWifiResult(p) {
+  if (resultTimer) {
+    clearTimeout(resultTimer);
+    resultTimer = null;
+  }
   const ok = p[1] === 'OK';
   const ssid = p[2] || '';
+  const ico = $('resIcon');
+
   if (ok) {
     if (pendingConnect && pendingConnect.remember) {
       const saved = getSaved();
@@ -407,75 +335,145 @@ function onWifiResult(p) {
     }
     pendingConnect = null;
     const ip = p[3] || '';
-    $('wifiState').textContent = `Conectado a ${ssid}`;
-    toast(`Conectado a ${ssid} · IP ${ip}`, 'ok');
-    renderSaved();
-    renderNetworks();
-    $('modeModal').classList.remove('hidden');
+    ico.textContent = '✓';
+    ico.classList.remove('bad');
+    $('resTitle').textContent = 'Conexión satisfactoria';
+    $('resSub').textContent = `${ssid} · IP ${ip}`;
+    $('resBtn').textContent = 'Continuar';
+    resultNext = 'mode';
+    showView('view-result');
+    resultTimer = setTimeout(() => {
+      resultTimer = null;
+      if (!connected) return;
+      if (resultNext === 'mode') showView('view-mode');
+    }, 1800);
   } else {
     pendingConnect = null;
-    $('wifiState').textContent = `No se pudo conectar a ${ssid}`;
-    toast(`No se pudo conectar a ${ssid}. Revisa la contraseña.`, 'bad');
-    renderNetworks();
+    ico.textContent = '✕';
+    ico.classList.add('bad');
+    $('resTitle').textContent = 'Conexión insatisfactoria';
+    $('resSub').textContent = `No se pudo conectar a ${ssid}. Revisa la contraseña e inténtalo de nuevo.`;
+    $('resBtn').textContent = 'Intentar de nuevo';
+    resultNext = 'wifi';
+    showView('view-result');
   }
 }
 
-function renderSaved() {
-  const saved = getSaved();
-  const keys = Object.keys(saved);
-  const wrap = $('savedWrap');
-  if (keys.length === 0) {
-    wrap.classList.add('hidden');
-    return;
+function onResultBtn() {
+  if (resultTimer) {
+    clearTimeout(resultTimer);
+    resultTimer = null;
   }
-  wrap.classList.remove('hidden');
-  const box = $('savedList');
-  box.innerHTML = '';
+  if (resultNext === 'mode') {
+    showView('view-mode');
+  } else {
+    showWifiView();
+  }
+}
 
-  const chips = document.createElement('div');
-  chips.className = 'chips';
+function parseStatus(p) {
+  status = {
+    modo: p[1] === 'MANUAL' ? 'MANUAL' : 'AUTO',
+    bomba: p[2] === '1',
+    sensor: p[3] === '1',
+    boton: p[4] === '1',
+    led: parseInt(p[5], 10) || 0,
+    esperaMotor: parseInt(p[6], 10),
+    esperaFlotador: parseInt(p[7], 10),
+    horoOn: parseInt(p[8], 10) || 0,
+    horoOff: parseInt(p[9], 10) || 0,
+    wifi: p[10] === '1',
+    ssid: p[11] || '',
+    rssi: parseInt(p[12], 10) || 0,
+    ip: p[13] || ''
+  };
+  lastStatusAt = Date.now();
+  renderStatus();
+}
 
-  keys.forEach((ssid) => {
-    const chip = document.createElement('span');
-    chip.className = 'chip';
+function renderStatus() {
+  if (!status) return;
+  const s = status;
 
-    const label = document.createElement('span');
-    label.textContent = ssid;
-    label.addEventListener('click', () => doConnect(ssid, saved[ssid], false));
+  $('cardPump').classList.toggle('on', s.bomba);
+  $('pumpCore').textContent = s.bomba ? 'ON' : 'OFF';
+  $('vPump').textContent = s.bomba ? 'ENCENDIDA' : 'APAGADA';
 
-    const del = document.createElement('button');
-    del.textContent = '✕';
-    del.title = 'Olvidar red';
-    del.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      const s = getSaved();
-      delete s[ssid];
-      setSaved(s);
-      renderSaved();
-      renderNetworks();
-    });
+  $('vMode').textContent = s.modo === 'AUTO' ? 'Automático' : 'Manual';
+  $('vModeSub').textContent = s.modo === 'AUTO'
+    ? 'La bomba la decide el sensor de nivel'
+    : 'La bomba la decides tú';
 
-    chip.appendChild(label);
-    chip.appendChild(del);
-    chips.appendChild(chip);
-  });
+  $('vSensor').textContent = s.sensor ? 'Pide agua' : 'Tanque lleno';
+  $('vSensorSub').textContent = s.sensor
+    ? 'Nivel bajo detectado en el flotador'
+    : 'El flotador no pide agua';
 
-  box.appendChild(chips);
+  $('vBtn').textContent = s.boton ? 'Presionado' : 'En reposo';
+  $('vBtnSub').textContent = s.boton ? 'El botón físico está pulsado' : 'Botón físico libre';
+
+  const led = Math.max(0, Math.min(100, s.led));
+  $('vLed').style.width = led + '%';
+  $('vLedTxt').textContent = led + ' % de brillo';
+
+  const waits = [];
+  if (s.esperaMotor >= 0) waits.push(`Protección del motor: la bomba cambiará en ${s.esperaMotor} s`);
+  if (s.esperaFlotador >= 0) waits.push(`Confirmando nivel del flotador: se aplicará en ${s.esperaFlotador} s`);
+  if (waits.length === 0) {
+    $('vWait').textContent = 'Sin esperas activas';
+    $('vWaitSub').textContent = 'Nada pendiente en este momento';
+  } else {
+    $('vWait').textContent = waits[0];
+    $('vWaitSub').textContent = waits.length > 1 ? waits[1] : 'Cuenta regresiva en curso';
+  }
+
+  $('vHoroOn').textContent = fmtDur(s.horoOn);
+  $('vHoroOff').textContent = fmtDur(s.horoOff);
+
+  if (s.wifi) {
+    $('vWifi').textContent = s.ssid || 'Conectado';
+    $('vWifiSub').textContent = `Señal ${rssiText(s.rssi).toLowerCase()} (${s.rssi} dBm) · IP ${s.ip}`;
+  } else {
+    $('vWifi').textContent = 'Sin WiFi';
+    $('vWifiSub').textContent = 'Sin conexión a la red';
+  }
+
+  $('btnDashAuto').classList.toggle('selected', s.modo === 'AUTO');
+  $('btnDashManual').classList.toggle('selected', s.modo === 'MANUAL');
+  $('btnPump').disabled = (s.modo !== 'MANUAL');
+  $('ctrlSub').textContent = s.modo === 'MANUAL'
+    ? 'El botón de bomba enciende/apaga (espera de protección 3 s).'
+    : 'La bomba la controla el sensor; cambia a manual para encender/apagar.';
+
+  $('lastUpdate').textContent = 'Actualizado ' + new Date().toLocaleTimeString() +
+    ' · el equipo envía datos cada 0,5 s';
+}
+
+function elegirModo(modo) {
+  sendCmd('MODE|' + modo);
+  toast(modo === 'AUTO' ? 'Modo automático seleccionado' : 'Modo manual seleccionado', 'ok');
+  showView('view-dash');
+  $('lastUpdate').textContent = 'Esperando datos del equipo...';
 }
 
 function init() {
   $('btnConnect').addEventListener('click', connectBle);
   $('btnScan').addEventListener('click', requestScan);
+  $('resBtn').addEventListener('click', onResultBtn);
   $('btnModeAuto').addEventListener('click', () => elegirModo('AUTO'));
   $('btnModeManual').addEventListener('click', () => elegirModo('MANUAL'));
 
-  document.querySelectorAll('.tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-      document.querySelectorAll('.tabpane').forEach((p) => p.classList.add('hidden'));
-      tab.classList.add('active');
-      $('tab-' + tab.dataset.tab).classList.remove('hidden');
-    });
+  $('btnPump').addEventListener('click', () => {
+    sendCmd('PUMP');
+    toast('Orden de bomba enviada');
+  });
+  $('btnDashAuto').addEventListener('click', () => {
+    sendCmd('MODE|AUTO');
+    toast('Cambiando a modo automático');
+  });
+  $('btnDashManual').addEventListener('click', () => {
+    sendCmd('MODE|MANUAL');
+    toast('Cambiando a modo manual');
   });
 
   $('btHint').textContent = navigator.bluetooth
@@ -486,7 +484,6 @@ function init() {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  renderSaved();
   setInterval(() => {
     if (connected && status && (Date.now() - lastStatusAt) > 3000) {
       $('lastUpdate').textContent = 'Sin datos recientes del equipo...';
