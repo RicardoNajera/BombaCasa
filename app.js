@@ -479,7 +479,8 @@ function parseStatus(p) {
     wifi: p[10] === '1',
     ssid: p[11] || '',
     rssi: parseInt(p[12], 10) || 0,
-    ip: p[13] || ''
+    ip: p[13] || '',
+    bt: p[14] === '1'
   };
   lastStatusAt = Date.now();
   if (status.wifi && status.ip && status.ip !== '0.0.0.0') {
@@ -491,6 +492,8 @@ function parseStatus(p) {
 function renderStatus() {
   if (!status) return;
   const s = status;
+
+  $('btBanner').classList.toggle('hidden', !s.bt);
 
   const pumpBox = $('pumpBox');
   pumpBox.classList.toggle('on', s.bomba);
@@ -588,6 +591,10 @@ function init() {
   $('btnPump').addEventListener('click', () => {
     sendCmd('PUMP');
     toast('Orden de bomba enviada');
+  });
+  $('btnExitBt').addEventListener('click', () => {
+    sendCmd('EXITBT');
+    toast('Saliendo del modo Bluetooth → Manual apagado');
   });
   $('msTrack').addEventListener('click', () => {
     const esManual = status ? status.modo === 'MANUAL' : false;
