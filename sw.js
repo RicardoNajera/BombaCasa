@@ -1,4 +1,4 @@
-const CACHE = 'bombacasa-v8';
+const CACHE = 'bombacasa-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -27,15 +27,12 @@ self.addEventListener('activate', (ev) => {
 self.addEventListener('fetch', (ev) => {
   if (ev.request.method !== 'GET') return;
   ev.respondWith(
-    caches.match(ev.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(ev.request).then((resp) => {
-        if (resp.ok && new URL(ev.request.url).origin === location.origin) {
-          const clone = resp.clone();
-          caches.open(CACHE).then((c) => c.put(ev.request, clone));
-        }
-        return resp;
-      }).catch(() => caches.match('./index.html'));
-    })
+    fetch(ev.request).then((resp) => {
+      if (resp.ok && new URL(ev.request.url).origin === location.origin) {
+        const clone = resp.clone();
+        caches.open(CACHE).then((c) => c.put(ev.request, clone));
+      }
+      return resp;
+    }).catch(() => caches.match(ev.request).then((cached) => cached || caches.match('./index.html')))
   );
 });

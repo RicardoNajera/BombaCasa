@@ -391,6 +391,9 @@ function parseStatus(p) {
     ip: p[13] || ''
   };
   lastStatusAt = Date.now();
+  if (status.wifi && status.ip && status.ip !== '0.0.0.0') {
+    localStorage.setItem(IP_KEY, status.ip);
+  }
   renderStatus();
 }
 
@@ -491,7 +494,14 @@ function init() {
     : 'Tu navegador no soporta Bluetooth. Abre esta página en Chrome o Edge.';
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (window.__recargandoSW) return;
+      window.__recargandoSW = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
   }
 
   const ipGuardada = localStorage.getItem(IP_KEY);
@@ -501,7 +511,7 @@ function init() {
     redirTimer = setTimeout(() => {
       redirTimer = null;
       window.location.href = 'http://' + ipGuardada + '/';
-    }, 900);
+    }, 400);
   }
 
   setInterval(() => {
