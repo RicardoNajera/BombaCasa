@@ -528,10 +528,10 @@ function renderStatus() {
     ? (s.bomba ? 'Bomba encendida · control manual' : 'Bomba apagada · control manual')
     : 'La bomba la decide el sensor de nivel';
 
-  $('vSensor').textContent = s.sensor ? 'Pide agua' : 'Tanque lleno';
+  $('vSensor').textContent = s.sensor ? 'Vacío' : 'Lleno';
   $('vSensorSub').textContent = s.sensor
-    ? 'Nivel bajo detectado en el flotador'
-    : 'El flotador no pide agua';
+    ? 'El tanque está vacío: pide agua'
+    : 'El tanque está lleno';
 
   $('vBtn').textContent = s.boton ? 'Presionado' : 'En reposo';
   $('vBtnSub').textContent = s.boton ? 'El botón físico está pulsado' : 'Botón físico libre';
